@@ -1,0 +1,37 @@
+
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Project
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Extract Android Project
+        run: |
+          unzip -o auto-player-vpn-browser-updated.zip -d android-project
+
+      - name: Build APK
+        run: |
+          cd android-project
+          find . -name gradlew -type f
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android-APK
+          path: android-project/**/build/outputs/apk/debug/*.apk
+          
